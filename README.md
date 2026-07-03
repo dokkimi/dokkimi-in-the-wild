@@ -1,6 +1,6 @@
 # OSS Probes
 
-Dokkimi test definitions for probing open-source projects. Each subfolder under `.dokkimi/oss-probes/` targets a different OSS project and contains:
+Dokkimi test definitions for probing open-source projects. Each subfolder under `.dokkimi/` targets a different OSS project and contains:
 
 - **`shared/`** — Reusable service and database fragments
 - **`definitions/`** — Test definition files
@@ -25,8 +25,8 @@ Dokkimi test definitions for probing open-source projects. Each subfolder under 
 npm install -g dokkimi
 
 # Run a specific probe
-dokkimi run .dokkimi/oss-probes/appwrite/definitions/01-smoke-test.yaml
+dokkimi run .dokkimi/appwrite/definitions/01-smoke-test.yaml
 
 # Validate definitions
-dokkimi validate .dokkimi/oss-probes/appwrite/
+dokkimi validate .dokkimi/appwrite/
 ```
