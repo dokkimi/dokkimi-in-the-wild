@@ -91,4 +91,4 @@ Returns `admin_count > 1`, confirming that multiple admin accounts were created 
 
 ### Reproducing with Dokkimi
 
-[Dokkimi](https://dokkimi.com) is a testing tool that stands up isolated Docker environments from declarative YAML definitions — services, databases, seed data, test steps, and assertions all in one file. The definition for this bug is in [dokkimi/oss-probes/.dokkimi/cal-diy](https://github.com/dokkimi/oss-probes/tree/main/.dokkimi/cal-diy) — `dokkimi run` reproduces it from scratch.
+[Dokkimi](https://dokkimi.com) is a testing tool that stands up isolated Docker environments from declarative YAML definitions — services, databases, seed data, test steps, and assertions all in one file. The definition for this bug is in [dokkimi/dokkimi-in-the-wild/.dokkimi/cal-diy](https://github.com/dokkimi/dokkimi-in-the-wild/tree/main/.dokkimi/cal-diy) — `dokkimi run` reproduces it from scratch.

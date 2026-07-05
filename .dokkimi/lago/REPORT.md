@@ -50,7 +50,7 @@ No validation prevents creating plans with negative amounts. The `Plan` model ha
 
 **Downstream impact verified:** Definition 06 creates a negative-amount plan, subscribes a customer, then queries the database directly — the subscription JOIN confirms `amount_cents < 0` persisted. This is not just an API-level quirk; the billing pipeline would use this value.
 
-**Reproduce:** `dokkimi run .dokkimi/oss-probes/lago/definitions/01-basic-lifecycle.yaml` — Step 1.19; also definition 06 (DB assertion)
+**Reproduce:** `dokkimi run .dokkimi/dokkimi-in-the-wild/lago/definitions/01-basic-lifecycle.yaml` — Step 1.19; also definition 06 (DB assertion)
 
 ### F-02: Negative tax rates accepted
 
@@ -64,7 +64,7 @@ No validation prevents creating plans with negative amounts. The `Plan` model ha
 
 A -10% tax rate would reduce invoice totals. A -100% rate would zero out every invoice. The OpenAPI schema regex `^[0-9]+.?[0-9]*$` intends to block negatives, but the Rails `Tax` model only validates presence — no numericality check. Lago has a dedicated credit notes system for tax adjustments and refunds, making negative tax rates unnecessary.
 
-**Reproduce:** `dokkimi run .dokkimi/oss-probes/lago/definitions/05-taxes-addons-invoices.yaml` — Step "PROBE: Tax with negative rate"
+**Reproduce:** `dokkimi run .dokkimi/dokkimi-in-the-wild/lago/definitions/05-taxes-addons-invoices.yaml` — Step "PROBE: Tax with negative rate"
 
 ### F-03: No upper bound on tax rates
 
@@ -80,7 +80,7 @@ Tax rates of 250% and 99,999,999% are accepted. While rates above 100% do exist 
 
 **Downstream impact verified:** Definition 06 creates a 99,999,999% tax, assigns it to a customer, creates a $100 one-off invoice, and verifies the result end-to-end: the database shows `taxes_amount_cents: 9,999,999,900` (~$100 million in taxes on a $100 fee), and the webhook delivered to our mock receiver carries the same computed amount. This is not theoretical — the billing pipeline actually computes and externalizes the absurd value.
 
-**Reproduce:** `dokkimi run .dokkimi/oss-probes/lago/definitions/05-taxes-addons-invoices.yaml` — Steps "PROBE: Tax with rate > 100%" and "PROBE: Tax with absurdly large rate"; also definition 06 (DB + webhook verification)
+**Reproduce:** `dokkimi run .dokkimi/dokkimi-in-the-wild/lago/definitions/05-taxes-addons-invoices.yaml` — Steps "PROBE: Tax with rate > 100%" and "PROBE: Tax with absurdly large rate"; also definition 06 (DB + webhook verification)
 
 ### F-04: SSRF via webhook endpoint URL
 
@@ -98,7 +98,7 @@ This was previously reported via HackerOne (#2301565, closed January 2024). The 
 
 **Note:** Definition 06 runs Sidekiq and confirms webhook delivery works end-to-end (via a mock receiver), but we used a non-SSRF URL for that test. The SSRF URL (`169.254.169.254`) was stored successfully in definition 05; the delivery path in source code has no filtering.
 
-**Reproduce:** `dokkimi run .dokkimi/oss-probes/lago/definitions/05-taxes-addons-invoices.yaml` — Step "PROBE: Webhook with internal/SSRF URL"
+**Reproduce:** `dokkimi run .dokkimi/dokkimi-in-the-wild/lago/definitions/05-taxes-addons-invoices.yaml` — Step "PROBE: Webhook with internal/SSRF URL"
 
 ### F-05: Coupon percentage override bypasses validation
 
@@ -112,7 +112,7 @@ This was previously reported via HackerOne (#2301565, closed January 2024). The 
 
 When applying a coupon, the `percentage_rate` can be overridden. A -50% override would INCREASE the invoice (surcharge instead of discount). A 200% override would make the invoice total negative. The `AppliedCoupon` model has zero validation on `percentage_rate` — not even a presence check — while `amount_cents` on the same model has explicit `numericality: {greater_than_or_equal_to: 0}` validation.
 
-**Reproduce:** `dokkimi run .dokkimi/oss-probes/lago/definitions/03-coupons-and-discounts.yaml` — Steps "PROBE: Apply coupon with negative amount override" and "PROBE: Apply coupon with 200% override"
+**Reproduce:** `dokkimi run .dokkimi/dokkimi-in-the-wild/lago/definitions/03-coupons-and-discounts.yaml` — Steps "PROBE: Apply coupon with negative amount override" and "PROBE: Apply coupon with 200% override"
 
 ### F-06: 150% coupon percentage accepted
 
@@ -126,7 +126,7 @@ When applying a coupon, the `percentage_rate` can be overridden. A -50% override
 
 A percentage coupon with 150% discount is created successfully. When applied, this could result in a negative invoice balance (customer receives credit). No cap on percentage rate at creation time.
 
-**Reproduce:** `dokkimi run .dokkimi/oss-probes/lago/definitions/03-coupons-and-discounts.yaml` — Step "PROBE: Percentage coupon > 100%"
+**Reproduce:** `dokkimi run .dokkimi/dokkimi-in-the-wild/lago/definitions/03-coupons-and-discounts.yaml` — Step "PROBE: Percentage coupon > 100%"
 
 ### F-07: No upper bound on plan/add-on/wallet amounts
 
@@ -140,7 +140,7 @@ A percentage coupon with 150% discount is created successfully. When applied, th
 
 Plans, add-ons, and wallets all accept amounts of ~$1 trillion without validation. While values fit in bigint columns, downstream arithmetic (taxes, proration, multi-currency conversion) may overflow.
 
-**Reproduce:** `dokkimi run .dokkimi/oss-probes/lago/definitions/02-billing-edge-cases.yaml` — Step 4; `05-taxes-addons-invoices.yaml` — "PROBE: Add-on with huge amount"; `04-wallets-and-credits.yaml` — "PROBE: Wallet with enormous credit balance"
+**Reproduce:** `dokkimi run .dokkimi/dokkimi-in-the-wild/lago/definitions/02-billing-edge-cases.yaml` — Step 4; `05-taxes-addons-invoices.yaml` — "PROBE: Add-on with huge amount"; `04-wallets-and-credits.yaml` — "PROBE: Wallet with enormous credit balance"
 
 ### F-08: Ghost customer auto-creation on subscription
 
@@ -154,7 +154,7 @@ Plans, add-ons, and wallets all accept amounts of ~$1 trillion without validatio
 
 When subscribing a nonexistent customer, Lago auto-creates a bare-bones customer record and assigns the subscription. A typo in a customer ID creates phantom customers that are billed. The auto-created customer has `name: null`, `email: null`, `currency: null` — an incomplete record.
 
-**Reproduce:** `dokkimi run .dokkimi/oss-probes/lago/definitions/01-basic-lifecycle.yaml` — Step 1.13
+**Reproduce:** `dokkimi run .dokkimi/dokkimi-in-the-wild/lago/definitions/01-basic-lifecycle.yaml` — Step 1.13
 
 ### F-09: Negative/zero/far-future event timestamps accepted
 
@@ -168,7 +168,7 @@ When subscribing a nonexistent customer, Lago auto-creates a bare-bones customer
 
 Events with timestamp `-1` (Dec 31, 1969), `0` (Jan 1, 1970 epoch), and `32503680000` (Jan 1, 3000) are all accepted. These events would either never aggregate (timestamps before the subscription started) or sit dormant for centuries.
 
-**Reproduce:** `dokkimi run .dokkimi/oss-probes/lago/definitions/02-billing-edge-cases.yaml` — Steps 20-22
+**Reproduce:** `dokkimi run .dokkimi/dokkimi-in-the-wild/lago/definitions/02-billing-edge-cases.yaml` — Steps 20-22
 
 ### F-10: XSS payload stored in customer name
 
@@ -182,7 +182,7 @@ Events with timestamp `-1` (Dec 31, 1969), `0` (Jan 1, 1970 epoch), and `3250368
 
 Customer names are not sanitized. The `<script>` tag is stored in the database and returned in API responses. If rendered unescaped in the Lago dashboard or embedded in PDF invoices (via the Gotenberg service), this becomes a stored XSS vulnerability.
 
-**Reproduce:** `dokkimi run .dokkimi/oss-probes/lago/definitions/02-billing-edge-cases.yaml` — Step 8
+**Reproduce:** `dokkimi run .dokkimi/dokkimi-in-the-wild/lago/definitions/02-billing-edge-cases.yaml` — Step 8
 
 ### F-11: Multiple active subscriptions to same plan allowed
 
@@ -196,7 +196,7 @@ Customer names are not sanitized. The `<script>` tag is stored in the database a
 
 A single customer can hold two simultaneous active subscriptions to the same plan. Depending on business rules, this may result in double-billing. No warning or deduplication.
 
-**Reproduce:** `dokkimi run .dokkimi/oss-probes/lago/definitions/02-billing-edge-cases.yaml` — Steps 15-16
+**Reproduce:** `dokkimi run .dokkimi/dokkimi-in-the-wild/lago/definitions/02-billing-edge-cases.yaml` — Steps 15-16
 
 ### F-12: Payment status changeable on voided invoices
 
@@ -214,7 +214,7 @@ Setting `payment_status: succeeded` on a voided invoice triggers `SendWebhookJob
 
 **Source:** `app/services/invoices/update_service.rb:32-38`
 
-**Reproduce:** `dokkimi run .dokkimi/oss-probes/lago/definitions/08-invoice-voided-bugs.yaml` — Steps "PROBE: Set payment_status to succeeded on voided invoice" and "PROBE: Set payment_status to failed on voided invoice"
+**Reproduce:** `dokkimi run .dokkimi/dokkimi-in-the-wild/lago/definitions/08-invoice-voided-bugs.yaml` — Steps "PROBE: Set payment_status to succeeded on voided invoice" and "PROBE: Set payment_status to failed on voided invoice"
 
 ### F-13: Terminated wallets can be updated
 
@@ -232,7 +232,7 @@ This is a state machine violation: terminated is supposed to be a terminal state
 
 **Source:** `app/services/wallets/update_service.rb:20-21` — missing `wallet.terminated?` guard
 
-**Reproduce:** `dokkimi run .dokkimi/oss-probes/lago/definitions/07-wallet-lifecycle-bugs.yaml` — Steps "PROBE: Update terminated wallet name", "PROBE: Update terminated wallet priority", "PROBE: Update terminated wallet expiration"
+**Reproduce:** `dokkimi run .dokkimi/dokkimi-in-the-wild/lago/definitions/07-wallet-lifecycle-bugs.yaml` — Steps "PROBE: Update terminated wallet name", "PROBE: Update terminated wallet priority", "PROBE: Update terminated wallet expiration"
 
 ### F-14: Metadata writable on voided invoices
 
@@ -246,7 +246,7 @@ This is a state machine violation: terminated is supposed to be a terminal state
 
 Metadata can be added to voided invoices. The `InvoicesUpdateService` has no state check at all on metadata updates — neither draft nor voided status is checked before writing metadata. This modifies an invoice that should be frozen.
 
-**Reproduce:** `dokkimi run .dokkimi/oss-probes/lago/definitions/08-invoice-voided-bugs.yaml` — Step "PROBE: Add metadata to voided invoice"
+**Reproduce:** `dokkimi run .dokkimi/dokkimi-in-the-wild/lago/definitions/08-invoice-voided-bugs.yaml` — Step "PROBE: Add metadata to voided invoice"
 
 ### F-15: Duplicate wallet top-ups (no idempotency)
 
@@ -262,7 +262,7 @@ Sending the exact same wallet top-up request twice creates two separate wallet t
 
 This contrasts with events (`POST /api/v1/events`), which do have a `transaction_id` for idempotency and correctly reject duplicates with 422 `value_already_exist`.
 
-**Reproduce:** `dokkimi run .dokkimi/oss-probes/lago/definitions/07-wallet-lifecycle-bugs.yaml` — Steps "PROBE: First top-up (should succeed)" and "PROBE: Duplicate top-up (same payload, no idempotency key)"
+**Reproduce:** `dokkimi run .dokkimi/dokkimi-in-the-wild/lago/definitions/07-wallet-lifecycle-bugs.yaml` — Steps "PROBE: First top-up (should succeed)" and "PROBE: Duplicate top-up (same payload, no idempotency key)"
 
 ### F-16: Negative trial period accepted on plans
 
@@ -278,7 +278,7 @@ The `Plan` model has zero validation on `trial_period` (a float column). Negativ
 
 **Source:** `app/models/plan.rb:168` — `trial_period :float` with no validates
 
-**Reproduce:** `dokkimi run .dokkimi/oss-probes/lago/definitions/09-deeper-validation-gaps.yaml` — Steps "PROBE: Plan with negative trial_period", "PROBE: Plan with fractional trial_period", "PROBE: Plan with absurdly large trial_period"
+**Reproduce:** `dokkimi run .dokkimi/dokkimi-in-the-wild/lago/definitions/09-deeper-validation-gaps.yaml` — Steps "PROBE: Plan with negative trial_period", "PROBE: Plan with fractional trial_period", "PROBE: Plan with absurdly large trial_period"
 
 ### F-17: Negative coupon percentage rate accepted at creation
 
@@ -296,7 +296,7 @@ This is distinct from F-05 (override at application time) — here the coupon it
 
 **Source:** `app/models/coupon.rb:60` — missing numericality validation on `percentage_rate`
 
-**Reproduce:** `dokkimi run .dokkimi/oss-probes/lago/definitions/09-deeper-validation-gaps.yaml` — Steps "PROBE: Coupon with negative percentage_rate at creation" and "PROBE: Coupon with zero percentage_rate at creation"
+**Reproduce:** `dokkimi run .dokkimi/dokkimi-in-the-wild/lago/definitions/09-deeper-validation-gaps.yaml` — Steps "PROBE: Coupon with negative percentage_rate at creation" and "PROBE: Coupon with zero percentage_rate at creation"
 
 ### F-18: No string length limits on customer fields
 
@@ -310,7 +310,7 @@ This is distinct from F-05 (override at application time) — here the coupon it
 
 The `Customer` model has no length validation on `name`, `email`, `external_id`, or any other string field. A 10,000-character name and a 250+ character email are both stored successfully. This could cause rendering issues in the dashboard/invoices, PDF generation failures (Gotenberg), and database bloat. Rails' default `string` type maps to `varchar(255)` in PostgreSQL, but `text` columns (which Lago uses for several fields) have no implicit limit.
 
-**Reproduce:** `dokkimi run .dokkimi/oss-probes/lago/definitions/09-deeper-validation-gaps.yaml` — Steps "PROBE: Customer with 10K character name" and "PROBE: Customer with extremely long email"
+**Reproduce:** `dokkimi run .dokkimi/dokkimi-in-the-wild/lago/definitions/09-deeper-validation-gaps.yaml` — Steps "PROBE: Customer with 10K character name" and "PROBE: Customer with extremely long email"
 
 ### F-19: Billable metric rounding precision unbounded
 
@@ -326,7 +326,7 @@ The `BillableMetric` model has no bounds validation on `rounding_precision`. Neg
 
 **Source:** `app/models/billable_metric.rb` — `rounding_precision` with no validates
 
-**Reproduce:** `dokkimi run .dokkimi/oss-probes/lago/definitions/09-deeper-validation-gaps.yaml` — Steps "PROBE: Billable metric with negative rounding_precision" and "PROBE: Billable metric with huge rounding_precision"
+**Reproduce:** `dokkimi run .dokkimi/dokkimi-in-the-wild/lago/definitions/09-deeper-validation-gaps.yaml` — Steps "PROBE: Billable metric with negative rounding_precision" and "PROBE: Billable metric with huge rounding_precision"
 
 ### F-20: Invoice metadata value has no length limit
 
@@ -340,7 +340,7 @@ The `BillableMetric` model has no bounds validation on `rounding_precision`. Neg
 
 Invoice metadata values have no length validation. The `InvoiceMetadata` model's `value` column is a text field with no length constraint in the model layer. Arbitrarily large metadata values are stored and returned in API responses, webhook payloads, and potentially PDF invoices.
 
-**Reproduce:** `dokkimi run .dokkimi/oss-probes/lago/definitions/09-deeper-validation-gaps.yaml` — Step "PROBE: Invoice metadata with very long value"
+**Reproduce:** `dokkimi run .dokkimi/dokkimi-in-the-wild/lago/definitions/09-deeper-validation-gaps.yaml` — Step "PROBE: Invoice metadata with very long value"
 
 ### F-21: Negative minimum commitment amount on plans
 
@@ -354,7 +354,7 @@ Invoice metadata values have no length validation. The `InvoiceMetadata` model's
 
 Plans accept a negative `minimum_commitment.amount_cents`. A minimum commitment is supposed to set a floor — the customer is charged at least this amount regardless of usage. A negative minimum commitment inverts the logic: it could result in credits being issued when usage is below the (negative) threshold.
 
-**Reproduce:** `dokkimi run .dokkimi/oss-probes/lago/definitions/09-deeper-validation-gaps.yaml` — Step "PROBE: Plan with negative minimum_commitment amount"
+**Reproduce:** `dokkimi run .dokkimi/dokkimi-in-the-wild/lago/definitions/09-deeper-validation-gaps.yaml` — Step "PROBE: Plan with negative minimum_commitment amount"
 
 ### F-22: Sub-penny precision tax rates accepted
 
@@ -368,7 +368,7 @@ Plans accept a negative `minimum_commitment.amount_cents`. A minimum commitment 
 
 Tax rates with sub-penny precision (0.001%) are accepted. While the `Tax` model stores `rate` as a `float`, extremely small or precise rates could cause rounding inconsistencies in invoice calculations, especially when multiplied across large amounts or many line items. Real-world tax rates are defined to at most 2-3 decimal places.
 
-**Reproduce:** `dokkimi run .dokkimi/oss-probes/lago/definitions/09-deeper-validation-gaps.yaml` — Step "PROBE: Tax with sub-penny precision rate"
+**Reproduce:** `dokkimi run .dokkimi/dokkimi-in-the-wild/lago/definitions/09-deeper-validation-gaps.yaml` — Step "PROBE: Tax with sub-penny precision rate"
 
 ## Documented Behaviors (Not Bugs)
 
@@ -443,12 +443,12 @@ State machine enforcement is also inconsistent:
 
 ## Dokkimi Definition Files
 
-- `.dokkimi/oss-probes/lago/definitions/01-basic-lifecycle.yaml` — 21 steps: billing lifecycle + edge cases
-- `.dokkimi/oss-probes/lago/definitions/02-billing-edge-cases.yaml` — 22 steps: extreme amounts, timestamps, XSS, plan lifecycle
-- `.dokkimi/oss-probes/lago/definitions/03-coupons-and-discounts.yaml` — 19 steps: coupon creation, application, stacking, overrides
-- `.dokkimi/oss-probes/lago/definitions/04-wallets-and-credits.yaml` — 13 steps: wallet creation, credits, priority bounds, expiration
-- `.dokkimi/oss-probes/lago/definitions/05-taxes-addons-invoices.yaml` — 22 steps: taxes, add-ons, invoices, subscription lifecycle, webhooks
-- `.dokkimi/oss-probes/lago/definitions/06-inter-service-traffic.yaml` — 19 steps: DB assertions proving invalid data persists, webhook delivery via mock with absurd tax computation verified end-to-end
-- `.dokkimi/oss-probes/lago/definitions/07-wallet-lifecycle-bugs.yaml` — 14 steps: terminated wallet updates, terminated wallet top-ups, duplicate top-up idempotency
-- `.dokkimi/oss-probes/lago/definitions/08-invoice-voided-bugs.yaml` — 14 steps: payment status on voided invoices, metadata on voided invoices, credit notes against voided invoices, double-void, retry payment
-- `.dokkimi/oss-probes/lago/definitions/09-deeper-validation-gaps.yaml` — 17 steps: negative trial periods, negative coupon percentage rates, oversized customer fields, billable metric precision, metadata length, minimum commitment, currency override, sub-penny tax rates
+- `.dokkimi/dokkimi-in-the-wild/lago/definitions/01-basic-lifecycle.yaml` — 21 steps: billing lifecycle + edge cases
+- `.dokkimi/dokkimi-in-the-wild/lago/definitions/02-billing-edge-cases.yaml` — 22 steps: extreme amounts, timestamps, XSS, plan lifecycle
+- `.dokkimi/dokkimi-in-the-wild/lago/definitions/03-coupons-and-discounts.yaml` — 19 steps: coupon creation, application, stacking, overrides
+- `.dokkimi/dokkimi-in-the-wild/lago/definitions/04-wallets-and-credits.yaml` — 13 steps: wallet creation, credits, priority bounds, expiration
+- `.dokkimi/dokkimi-in-the-wild/lago/definitions/05-taxes-addons-invoices.yaml` — 22 steps: taxes, add-ons, invoices, subscription lifecycle, webhooks
+- `.dokkimi/dokkimi-in-the-wild/lago/definitions/06-inter-service-traffic.yaml` — 19 steps: DB assertions proving invalid data persists, webhook delivery via mock with absurd tax computation verified end-to-end
+- `.dokkimi/dokkimi-in-the-wild/lago/definitions/07-wallet-lifecycle-bugs.yaml` — 14 steps: terminated wallet updates, terminated wallet top-ups, duplicate top-up idempotency
+- `.dokkimi/dokkimi-in-the-wild/lago/definitions/08-invoice-voided-bugs.yaml` — 14 steps: payment status on voided invoices, metadata on voided invoices, credit notes against voided invoices, double-void, retry payment
+- `.dokkimi/dokkimi-in-the-wild/lago/definitions/09-deeper-validation-gaps.yaml` — 17 steps: negative trial periods, negative coupon percentage rates, oversized customer fields, billable metric precision, metadata length, minimum commitment, currency override, sub-penny tax rates

@@ -247,4 +247,4 @@ Returns 200 with `"expires": "2020-01-01T00:00:00Z"` and `"expiring": true` — 
 
 ### Reproducing with Dokkimi
 
-[Dokkimi](https://dokkimi.com) is a testing tool that stands up isolated Docker environments from declarative YAML definitions — services, databases, seed data, test steps, and assertions all in one file. The definition for this bug is in [dokkimi/oss-probes/.dokkimi/authentik](https://github.com/dokkimi/oss-probes/tree/main/.dokkimi/authentik) — `dokkimi run` reproduces it from scratch.
+[Dokkimi](https://dokkimi.com) is a testing tool that stands up isolated Docker environments from declarative YAML definitions — services, databases, seed data, test steps, and assertions all in one file. The definition for this bug is in [dokkimi/dokkimi-in-the-wild/.dokkimi/authentik](https://github.com/dokkimi/dokkimi-in-the-wild/tree/main/.dokkimi/authentik) — `dokkimi run` reproduces it from scratch.

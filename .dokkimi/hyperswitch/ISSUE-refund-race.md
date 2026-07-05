@@ -183,4 +183,4 @@ Result: `total_refunded = 12000`, `refund_count = 2`. The payment has been refun
 
 ### Reproducing with Dokkimi
 
-[Dokkimi](https://dokkimi.com) is a testing tool that stands up isolated Docker environments from declarative YAML definitions — services, databases, seed data, test steps, and assertions all in one file. The definition for this bug is in [dokkimi/oss-probes/.dokkimi/hyperswitch](https://github.com/dokkimi/oss-probes/tree/main/.dokkimi/hyperswitch) — `dokkimi run` reproduces it from scratch.
+[Dokkimi](https://dokkimi.com) is a testing tool that stands up isolated Docker environments from declarative YAML definitions — services, databases, seed data, test steps, and assertions all in one file. The definition for this bug is in [dokkimi/dokkimi-in-the-wild/.dokkimi/hyperswitch](https://github.com/dokkimi/dokkimi-in-the-wild/tree/main/.dokkimi/hyperswitch) — `dokkimi run` reproduces it from scratch.

@@ -127,4 +127,4 @@ Listing documents in the collection confirms the oversized document was persiste
 
 ### Reproducing with Dokkimi
 
-[Dokkimi](https://dokkimi.com) is a testing tool that stands up isolated Docker environments from declarative YAML definitions — services, databases, seed data, test steps, and assertions all in one file. The definition for this bug is in [dokkimi/oss-probes/.dokkimi/appwrite](https://github.com/dokkimi/oss-probes/tree/main/.dokkimi/appwrite) — `dokkimi run` reproduces it from scratch.
+[Dokkimi](https://dokkimi.com) is a testing tool that stands up isolated Docker environments from declarative YAML definitions — services, databases, seed data, test steps, and assertions all in one file. The definition for this bug is in [dokkimi/dokkimi-in-the-wild/.dokkimi/appwrite](https://github.com/dokkimi/dokkimi-in-the-wild/tree/main/.dokkimi/appwrite) — `dokkimi run` reproduces it from scratch.
