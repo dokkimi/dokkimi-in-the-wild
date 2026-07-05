@@ -1,0 +1,232 @@
+name: plane-draft-ownership
+description: >
+  Verifies that publishing a draft issue (draft-to-issue) requires ownership.
+  The list, retrieve, and update endpoints all filter by created_by, but
+  create_draft_to_issue does not, allowing any workspace member to publish
+  (and delete) another user's private draft.
+config:
+  timeoutSeconds: 600
+items:
+  - $ref: ../shared/plane-postgres.yaml
+  - $ref: ../shared/plane-redis.yaml
+  - $ref: ../shared/plane-mq.yaml
+  - $ref: ../shared/plane-minio.yaml
+  - $ref: ../shared/plane-api.yaml
+variables:
+  adminEmail: admin@dokkimi.test
+  adminPassword: SuperStr0ng!Pass99
+  memberEmail: member@dokkimi.test
+  memberPassword: MemberStr0ng!Pass99
+  csrfToken: abcdefghijklmnopqrstuvwxyz012345
+tests:
+  - name: PROBE draft-ownership — member publishes another user's private draft
+    steps:
+      - name: Set up instance admin (User A)
+        action:
+          type: httpRequest
+          method: POST
+          url: plane-api/api/instances/admins/sign-up/
+          headers:
+            Cookie: 'csrftoken={{csrfToken}}'
+            Origin: http://plane-api:8000
+          formData:
+            csrfmiddlewaretoken: '{{csrfToken}}'
+            email: '{{adminEmail}}'
+            password: '{{adminPassword}}'
+            first_name: Admin
+            company_name: Dokkimi
+        assertions:
+          - assertions:
+              - path: $.response.status
+                operator: eq
+                value: 302
+
+      - name: Sign in admin via regular auth
+        action:
+          type: httpRequest
+          method: POST
+          url: plane-api/auth/sign-in/
+          headers:
+            Cookie: 'csrftoken={{csrfToken}}'
+            Origin: http://plane-api:8000
+          formData:
+            csrfmiddlewaretoken: '{{csrfToken}}'
+            email: '{{adminEmail}}'
+            password: '{{adminPassword}}'
+        extract:
+          adminSession:
+            path: $.response.headers.set-cookie
+            pattern: 'session-id=([^;]+)'
+        assertions:
+          - assertions:
+              - path: $.response.status
+                operator: eq
+                value: 302
+
+      - name: Sign up member (User B)
+        action:
+          type: httpRequest
+          method: POST
+          url: plane-api/auth/sign-up/
+          headers:
+            Cookie: 'csrftoken={{csrfToken}}'
+            Origin: http://plane-api:8000
+          formData:
+            csrfmiddlewaretoken: '{{csrfToken}}'
+            email: '{{memberEmail}}'
+            password: '{{memberPassword}}'
+        extract:
+          memberSession:
+            path: $.response.headers.set-cookie
+            pattern: 'session-id=([^;]+)'
+        assertions:
+          - assertions:
+              - path: $.response.status
+                operator: eq
+                value: 302
+
+      - name: Look up member user ID
+        action:
+          type: dbQuery
+          database: plane-db
+          query: SELECT id FROM users WHERE email = '{{memberEmail}}'
+        extract:
+          memberUserId: $.response.data[0].id
+
+      - name: Create workspace
+        action:
+          type: httpRequest
+          method: POST
+          url: plane-api/api/workspaces/
+          headers:
+            Content-Type: application/json
+            Cookie: 'session-id={{adminSession}}'
+          body:
+            name: test-workspace
+            slug: test-ws
+        extract:
+          workspaceSlug: $.response.body.slug
+          workspaceId: $.response.body.id
+        assertions:
+          - assertions:
+              - path: $.response.status
+                operator: in
+                value: [200, 201]
+
+      - name: Add member to workspace
+        action:
+          type: dbQuery
+          database: plane-db
+          query: >
+            INSERT INTO workspace_members
+              (id, workspace_id, member_id, role, is_active, view_props, default_props,
+               issue_props, getting_started_checklist, tips, explored_features, created_at, updated_at)
+            VALUES
+              (gen_random_uuid(), '{{workspaceId}}', '{{memberUserId}}', 15, true,
+               '{}'::jsonb, '{}'::jsonb, '{}'::jsonb, '{}'::jsonb, '{}'::jsonb, '{}'::jsonb,
+               now(), now())
+
+      - name: Create project
+        action:
+          type: httpRequest
+          method: POST
+          url: plane-api/api/workspaces/{{workspaceSlug}}/projects/
+          headers:
+            Content-Type: application/json
+            Cookie: 'session-id={{adminSession}}'
+          body:
+            name: Test Project
+            identifier: TSTPRJ
+            network: 2
+        extract:
+          projectId: $.response.body.id
+        assertions:
+          - assertions:
+              - path: $.response.status
+                operator: in
+                value: [200, 201]
+
+      - name: Admin creates a private draft (User A's draft)
+        action:
+          type: httpRequest
+          method: POST
+          url: plane-api/api/workspaces/{{workspaceSlug}}/draft-issues/
+          headers:
+            Content-Type: application/json
+            Cookie: 'session-id={{adminSession}}'
+          body:
+            name: Admin's Confidential Draft
+            description_html: <p>This draft contains private planning notes</p>
+            project_id: '{{projectId}}'
+            priority: high
+        extract:
+          draftId: $.response.body.id
+        assertions:
+          - assertions:
+              - path: $.response.status
+                operator: in
+                value: [200, 201]
+              - path: $.response.body.name
+                operator: eq
+                value: Admin's Confidential Draft
+
+      - name: Member cannot see admin's draft in listing
+        action:
+          type: httpRequest
+          method: GET
+          url: plane-api/api/workspaces/{{workspaceSlug}}/draft-issues/
+          headers:
+            Cookie: 'session-id={{memberSession}}'
+        assertions:
+          - assertions:
+              - path: $.response.status
+                operator: eq
+                value: 200
+              - count: $.response.body.results
+                operator: eq
+                value: 0
+
+      - name: Member publishes admin's draft as a real issue — no ownership check
+        action:
+          type: httpRequest
+          method: POST
+          url: plane-api/api/workspaces/{{workspaceSlug}}/draft-to-issue/{{draftId}}/
+          headers:
+            Content-Type: application/json
+            Cookie: 'session-id={{memberSession}}'
+          body:
+            name: Admin's Confidential Draft
+            description_html: <p>This draft contains private planning notes</p>
+            priority: high
+        extract:
+          issueId: $.response.body.id
+        assertions:
+          - assertions:
+              - path: $.response.status
+                operator: eq
+                value: 201
+
+      - name: Verify the draft was deleted
+        action:
+          type: dbQuery
+          database: plane-db
+          query: SELECT count(*) as cnt FROM draft_issues WHERE id = '{{draftId}}' AND deleted_at IS NULL
+        assertions:
+          - assertions:
+              - path: $.response.data[0].cnt
+                operator: eq
+                value: 0
+
+      - name: Verify the issue was created from admin's draft
+        action:
+          type: dbQuery
+          database: plane-db
+          query: SELECT name, priority FROM issues WHERE id = '{{issueId}}'
+        assertions:
+          - assertions:
+              - path: $.response.data[0].name
+                operator: eq
+                value: Admin's Confidential Draft
+              - path: $.response.data[0].priority
+                operator: eq
+                value: high

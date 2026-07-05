@@ -1,0 +1,11 @@
+type: SERVICE
+name: plane-minio
+image: minio/minio
+port: 9000
+healthCheck: /minio/health/live
+command: ['server', '/export', '--console-address', ':9090']
+env:
+  - name: MINIO_ROOT_USER
+    value: access-key
+  - name: MINIO_ROOT_PASSWORD
+    value: secret-key

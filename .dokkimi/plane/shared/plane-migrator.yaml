@@ -1,0 +1,59 @@
+type: WORKER
+name: plane-migrator
+image: makeplane/plane-backend:stable
+command: ['./bin/docker-entrypoint-migrator.sh']
+env:
+  - name: DATABASE_URL
+    value: postgresql://plane:plane@plane-db:5432/plane
+  - name: PGHOST
+    value: plane-db
+  - name: PGDATABASE
+    value: plane
+  - name: POSTGRES_USER
+    value: plane
+  - name: POSTGRES_PASSWORD
+    value: plane
+  - name: POSTGRES_DB
+    value: plane
+  - name: POSTGRES_PORT
+    value: '5432'
+  - name: REDIS_URL
+    value: redis://plane-redis:6379/
+  - name: REDIS_HOST
+    value: plane-redis
+  - name: REDIS_PORT
+    value: '6379'
+  - name: SECRET_KEY
+    value: dokkimi-test-secret-60gp0byfz2dvffa45cxl20p1scy9xbpf6
+  - name: AMQP_URL
+    value: amqp://plane:plane@plane-mq:5672/plane
+  - name: RABBITMQ_HOST
+    value: plane-mq
+  - name: RABBITMQ_PORT
+    value: '5672'
+  - name: RABBITMQ_DEFAULT_USER
+    value: plane
+  - name: RABBITMQ_DEFAULT_PASS
+    value: plane
+  - name: RABBITMQ_DEFAULT_VHOST
+    value: plane
+  - name: RABBITMQ_VHOST
+    value: plane
+  - name: USE_MINIO
+    value: '1'
+  - name: AWS_ACCESS_KEY_ID
+    value: access-key
+  - name: AWS_SECRET_ACCESS_KEY
+    value: secret-key
+  - name: AWS_S3_ENDPOINT_URL
+    value: http://plane-minio:9000
+  - name: AWS_S3_BUCKET_NAME
+    value: uploads
+  - name: MINIO_ENDPOINT_SSL
+    value: '0'
+  - name: DEBUG
+    value: '0'
+  - name: WEB_URL
+    value: http://plane-api:8000
+  - name: GUNICORN_WORKERS
+    value: '1'

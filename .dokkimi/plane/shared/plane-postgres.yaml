@@ -1,0 +1,7 @@
+type: DATABASE
+name: plane-db
+database: postgres
+version: '15.7'
+dbName: plane
+dbUser: plane
+dbPassword: plane

@@ -1,0 +1,5 @@
+type: DATABASE
+name: plane-redis
+database: redis
+version: '7-alpine'
+noAuth: true
