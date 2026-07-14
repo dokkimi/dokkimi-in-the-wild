@@ -1,6 +1,6 @@
-# OSS Probes
+# Dokkimi in the Wild
 
-Dokkimi test definitions for probing open-source projects. Each subfolder under `.dokkimi/` targets a different OSS project and contains:
+Real-world [Dokkimi](https://dokkimi.com) test definitions for popular open-source projects. Each subfolder under `.dokkimi/` targets a different project and contains:
 
 - **`shared/`** — Reusable service and database fragments
 - **`definitions/`** — Test definition files
@@ -30,3 +30,8 @@ dokkimi run .dokkimi/appwrite/definitions/01-smoke-test.yaml
 # Validate definitions
 dokkimi validate .dokkimi/appwrite/
 ```
+
+## Learn More
+
+- [dokkimi.com](https://dokkimi.com)
+- [Dokkimi on GitHub](https://github.com/dokkimi/dokkimi)
