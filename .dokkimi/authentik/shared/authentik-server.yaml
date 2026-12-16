@@ -29,5 +29,3 @@ env:
     value: 'true'
   - name: AUTHENTIK_LOG_LEVEL
     value: info
-minCpu: 1
-minMemory: 1024

@@ -187,13 +187,13 @@ tests:
             - path: $.response.body.status
               operator: eq
               value: available
-        action:
-          type: httpRequest
-          method: GET
-          url: appwrite/v1/databases/pag-db/collections/items/attributes/title
-          headers:
-            X-Appwrite-Project: '{{projectId}}'
-            X-Appwrite-Key: '{{apiKey}}'
+          action:
+            type: httpRequest
+            method: GET
+            url: appwrite/v1/databases/pag-db/collections/items/attributes/title
+            headers:
+              X-Appwrite-Project: '{{projectId}}'
+              X-Appwrite-Key: '{{apiKey}}'
 
       # --- Seed 25 documents ---
 
@@ -202,20 +202,20 @@ tests:
           from: 1
           to: 25
           as: i
-        action:
-          type: httpRequest
-          method: POST
-          url: appwrite/v1/databases/pag-db/collections/items/documents
-          headers:
-            Content-Type: application/json
-            X-Appwrite-Project: '{{projectId}}'
-            X-Appwrite-Key: '{{apiKey}}'
-          body:
-            documentId: 'unique()'
-            data:
-              title: 'Document {{i}}'
-            permissions:
-              - 'read("any")'
+          action:
+            type: httpRequest
+            method: POST
+            url: appwrite/v1/databases/pag-db/collections/items/documents
+            headers:
+              Content-Type: application/json
+              X-Appwrite-Project: '{{projectId}}'
+              X-Appwrite-Key: '{{apiKey}}'
+            body:
+              documentId: 'unique()'
+              data:
+                title: 'Document {{i}}'
+              permissions:
+                - 'read("any")'
 
       # --- Paginate and verify ---
 

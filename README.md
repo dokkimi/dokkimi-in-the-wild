@@ -11,12 +11,13 @@ Real-world [Dokkimi](https://dokkimi.com) test definitions for popular open-sour
 
 | Project | Domain | Stars |
 |---------|--------|-------|
-| [Appwrite](https://github.com/appwrite/appwrite) | Backend-as-a-Service | 55k |
-| [Authentik](https://github.com/goauthentik/authentik) | Identity / SSO | 22k |
-| [Cal.diy](https://github.com/calcom/cal.diy) | Scheduling | 46k |
-| [Formbricks](https://github.com/formbricks/formbricks) | Surveys / Forms | 12k |
-| [Hyperswitch](https://github.com/juspay/hyperswitch) | Payment Processing | 43k |
-| [Lago](https://github.com/getlago/lago) | Billing / Metering | 10k |
+| [Appwrite](https://github.com/appwrite/appwrite) | Backend-as-a-Service | 59k |
+| [Authentik](https://github.com/goauthentik/authentik) | Identity / SSO | 27k |
+| [Cal.diy](https://github.com/calcom/cal.diy) | Scheduling | 51k |
+| [Formbricks](https://github.com/formbricks/formbricks) | Surveys / Forms | 13k |
+| [Hyperswitch](https://github.com/juspay/hyperswitch) | Payment Processing | 47k |
+| [Lago](https://github.com/getlago/lago) | Billing / Metering | 11k |
+| [Plane](https://github.com/makeplane/plane) | Project Management | 64k |
 
 ## Running
 

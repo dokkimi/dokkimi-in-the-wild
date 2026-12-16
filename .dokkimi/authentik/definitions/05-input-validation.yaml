@@ -29,12 +29,12 @@ tests:
             - path: $.response.status
               operator: eq
               value: 200
-        action:
-          type: httpRequest
-          method: GET
-          url: authentik-server/api/v3/admin/version/
-          headers:
-            Authorization: Bearer {{adminToken}}
+          action:
+            type: httpRequest
+            method: GET
+            url: authentik-server/api/v3/admin/version/
+            headers:
+              Authorization: Bearer {{adminToken}}
 
       - name: Empty username rejected
         action:
@@ -194,12 +194,12 @@ tests:
             - path: $.response.status
               operator: eq
               value: 200
-        action:
-          type: httpRequest
-          method: GET
-          url: authentik-server/api/v3/admin/version/
-          headers:
-            Authorization: Bearer {{adminToken}}
+          action:
+            type: httpRequest
+            method: GET
+            url: authentik-server/api/v3/admin/version/
+            headers:
+              Authorization: Bearer {{adminToken}}
 
       - name: Empty group name rejected
         action:

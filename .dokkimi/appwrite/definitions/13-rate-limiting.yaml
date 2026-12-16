@@ -132,18 +132,18 @@ tests:
             - path: $.response.status
               operator: eq
               value: 429
-        action:
-          type: httpRequest
-          method: POST
-          url: appwrite/v1/account
-          headers:
-            Content-Type: application/json
-            X-Appwrite-Project: '{{projectId}}'
-          body:
-            userId: 'unique()'
-            email: 'ratelimit-{{attempt}}@dokkimi.test'
-            password: 'TestPass123!'
-            name: 'Rate Limit User {{attempt}}'
+          action:
+            type: httpRequest
+            method: POST
+            url: appwrite/v1/account
+            headers:
+              Content-Type: application/json
+              X-Appwrite-Project: '{{projectId}}'
+            body:
+              userId: 'unique()'
+              email: 'ratelimit-{{attempt}}@dokkimi.test'
+              password: 'TestPass123!'
+              name: 'Rate Limit User {{attempt}}'
 
       - name: Confirm rate limit is active
         action:

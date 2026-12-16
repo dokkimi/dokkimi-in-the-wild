@@ -189,13 +189,13 @@ tests:
             - path: $.response.body.status
               operator: eq
               value: available
-        action:
-          type: httpRequest
-          method: GET
-          url: appwrite/v1/databases/inj-db/collections/notes/attributes/content
-          headers:
-            X-Appwrite-Project: '{{projectId}}'
-            X-Appwrite-Key: '{{apiKey}}'
+          action:
+            type: httpRequest
+            method: GET
+            url: appwrite/v1/databases/inj-db/collections/notes/attributes/content
+            headers:
+              X-Appwrite-Project: '{{projectId}}'
+              X-Appwrite-Key: '{{apiKey}}'
 
       # --- SQL Injection Tests ---
 

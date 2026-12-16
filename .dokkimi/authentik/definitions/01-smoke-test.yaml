@@ -29,12 +29,12 @@ tests:
             - path: $.response.status
               operator: eq
               value: 200
-        action:
-          type: httpRequest
-          method: GET
-          url: authentik-server/api/v3/admin/version/
-          headers:
-            Authorization: Bearer {{apiToken}}
+          action:
+            type: httpRequest
+            method: GET
+            url: authentik-server/api/v3/admin/version/
+            headers:
+              Authorization: Bearer {{apiToken}}
 
       - name: Verify admin user exists
         action:

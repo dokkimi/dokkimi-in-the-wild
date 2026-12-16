@@ -33,12 +33,12 @@ tests:
             - path: $.response.status
               operator: eq
               value: 200
-        action:
-          type: httpRequest
-          method: GET
-          url: authentik-server/api/v3/admin/version/
-          headers:
-            Authorization: Bearer {{adminToken}}
+          action:
+            type: httpRequest
+            method: GET
+            url: authentik-server/api/v3/admin/version/
+            headers:
+              Authorization: Bearer {{adminToken}}
 
       - name: Wait for default blueprints (authorization flow)
         stopOnFailure: false
@@ -50,12 +50,12 @@ tests:
             - count: $.response.body.results
               operator: gte
               value: 1
-        action:
-          type: httpRequest
-          method: GET
-          url: authentik-server/api/v3/flows/instances/?designation=authorization&ordering=slug
-          headers:
-            Authorization: Bearer {{adminToken}}
+          action:
+            type: httpRequest
+            method: GET
+            url: authentik-server/api/v3/flows/instances/?designation=authorization&ordering=slug
+            headers:
+              Authorization: Bearer {{adminToken}}
 
       - name: Get authorization flow
         action:

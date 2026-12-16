@@ -226,13 +226,13 @@ tests:
             - path: $.response.body.status
               operator: eq
               value: available
-        action:
-          type: httpRequest
-          method: GET
-          url: appwrite/v1/databases/cascade-db/collections/col-a/attributes/name
-          headers:
-            X-Appwrite-Project: '{{projectId}}'
-            X-Appwrite-Key: '{{apiKey}}'
+          action:
+            type: httpRequest
+            method: GET
+            url: appwrite/v1/databases/cascade-db/collections/col-a/attributes/name
+            headers:
+              X-Appwrite-Project: '{{projectId}}'
+              X-Appwrite-Key: '{{apiKey}}'
 
       - name: Create document in collection A
         action:

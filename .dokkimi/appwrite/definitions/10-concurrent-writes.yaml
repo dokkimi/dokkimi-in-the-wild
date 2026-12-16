@@ -191,13 +191,13 @@ tests:
             - path: $.response.body.status
               operator: eq
               value: available
-        action:
-          type: httpRequest
-          method: GET
-          url: appwrite/v1/databases/race-db/collections/items/attributes/title
-          headers:
-            X-Appwrite-Project: '{{projectId}}'
-            X-Appwrite-Key: '{{apiKey}}'
+          action:
+            type: httpRequest
+            method: GET
+            url: appwrite/v1/databases/race-db/collections/items/attributes/title
+            headers:
+              X-Appwrite-Project: '{{projectId}}'
+              X-Appwrite-Key: '{{apiKey}}'
 
       # --- Race 1: Two documents with the same ID ---
 

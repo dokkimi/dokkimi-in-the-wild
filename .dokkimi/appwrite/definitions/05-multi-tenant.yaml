@@ -240,13 +240,13 @@ tests:
             - path: $.response.body.status
               operator: eq
               value: available
-        action:
-          type: httpRequest
-          method: GET
-          url: appwrite/v1/databases/secrets-db/collections/credentials/attributes/secret
-          headers:
-            X-Appwrite-Project: '{{projectA}}'
-            X-Appwrite-Key: '{{keyA}}'
+          action:
+            type: httpRequest
+            method: GET
+            url: appwrite/v1/databases/secrets-db/collections/credentials/attributes/secret
+            headers:
+              X-Appwrite-Project: '{{projectA}}'
+              X-Appwrite-Key: '{{keyA}}'
 
       - name: Create secret document in Project A
         action:
